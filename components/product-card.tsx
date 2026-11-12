@@ -16,6 +16,9 @@ export function ProductCard({ product, index, onView }: ProductCardProps) {
   const [hovered, setHovered] = useState(false)
   const currentImage = hovered && product.images.back ? product.images.back : product.images.front
 
+  // 設定為已售完狀態
+  const isSoldOut = true
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 32 }}
@@ -39,28 +42,35 @@ export function ProductCard({ product, index, onView }: ProductCardProps) {
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
 
-        {product.isNew && (
-          <span className="absolute left-4 top-4 bg-cream px-2.5 py-1 text-[10px] font-semibold tracking-widest text-ink">
-            NEW
-          </span>
+        {/* 置中正圓形 SOLD OUT 徽章 */}
+        {isSoldOut && (
+          <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+            <div className="flex size-24 flex-col items-center justify-center rounded-full bg-[#2b2927]/75 text-center text-cream shadow-lg backdrop-blur-xs">
+              <span className="text-[11px] font-semibold tracking-[0.2em] leading-tight">
+                SOLD
+                <br />
+                OUT
+              </span>
+            </div>
+          </div>
         )}
 
-        {/* 懸浮快速預覽按鈕 */}
-        <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
+        {/* 懸浮快速預覽按鈕（下移至底部避免遮擋中央圓章） */}
+        <div className="absolute inset-0 z-20 flex items-end justify-center bg-black/15 pb-6 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation()
               onView(product)
             }}
-            className="flex items-center gap-2 bg-cream px-5 py-2.5 text-xs font-medium tracking-[0.2em] text-ink shadow-lg transition-transform hover:scale-105"
+            className="flex items-center gap-2 bg-cream/95 px-5 py-2.5 text-xs font-medium tracking-[0.2em] text-ink shadow-lg backdrop-blur-xs transition-transform hover:scale-105"
           >
-            <Eye className="size-4" /> QUICK VIEW
+            <Eye className="size-4" /> DETAILS
           </button>
         </div>
       </div>
 
-      {/* 資訊與價格區塊（維持原本排版，更新預購折扣徽章樣式，已移除顏色圓點） */}
+      {/* 資訊與價格區塊 */}
       <div className="mt-4 flex flex-1 flex-col">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -73,13 +83,12 @@ export function ProductCard({ product, index, onView }: ProductCardProps) {
             <p className="font-serif-tc text-xs text-muted-foreground">{product.subtitle}</p>
           </div>
 
-          {/* 維持原本的垂直排版：預購折扣標籤與特價同行，劃掉原價在下方 */}
           <div className="flex flex-col items-end">
             <div className="flex items-center gap-1.5">
-              <span className="rounded bg-[#e8d3cb] px-1.5 py-0.5 text-[10px] font-medium text-[#7a3528]">
-                預購折扣
+              <span className="rounded bg-ink/10 px-1.5 py-0.5 text-[10px] font-medium text-ink/70">
+                已售完
               </span>
-              <span className="font-display text-base font-bold text-ink">
+              <span className="font-display text-base font-bold text-ink/65">
                 {formatPrice(product.price)}
               </span>
             </div>
