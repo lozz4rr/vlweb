@@ -3,8 +3,7 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Check, X } from 'lucide-react'
-import { useCart } from '@/components/cart-context'
+import { X } from 'lucide-react'
 import { formatPrice, type Product } from '@/lib/products'
 import { cn } from '@/lib/utils'
 
@@ -14,17 +13,15 @@ interface ProductQuickViewProps {
 }
 
 export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
-  const { addItem } = useCart()
-  const [selectedSize, setSelectedSize] = useState<string>('M')
   const [activeSide, setActiveSide] = useState<'front' | 'back'>('front')
-  const [added, setAdded] = useState(false)
   const [showSizeGuide, setShowSizeGuide] = useState(false)
+
+  // 設定為全品項已售完
+  const isSoldOut = true
 
   useEffect(() => {
     if (product) {
-      setSelectedSize(product.sizes[1] ?? product.sizes[0] ?? 'M')
       setActiveSide('front')
-      setAdded(false)
       setShowSizeGuide(false)
     }
   }, [product])
@@ -50,23 +47,7 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
 
   if (!product) return null
 
-  // 百步蛇強制綁定 Black 黑，蝴蝶強制綁定 White 白
-  const checkKey = `${product.id} ${product.name}`.toLowerCase()
-  const defaultColorName =
-    checkKey.includes('vulung') || checkKey.includes('百步蛇')
-      ? 'Black 黑'
-      : checkKey.includes('kadjiadji') || checkKey.includes('蝴蝶')
-      ? 'White 白'
-      : product.colors[0]?.name ?? 'Standard'
-
   const currentImage = product.images[activeSide] || product.images.front
-
-  const handleAddToCart = () => {
-    // 依序傳入：商品實體、顏色名稱、選定尺寸
-    addItem(product, defaultColorName, selectedSize)
-    setAdded(true)
-    setTimeout(() => setAdded(false), 2000)
-  }
 
   return (
     <AnimatePresence>
@@ -106,6 +87,11 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
               className="object-cover transition-opacity duration-300"
               priority
             />
+            {isSoldOut && (
+              <div className="absolute left-4 top-4 bg-ink/85 px-3 py-1 text-[11px] font-medium tracking-[0.25em] text-cream backdrop-blur-sm">
+                SOLD OUT
+              </div>
+            )}
             {product.images.back && product.images.back !== product.images.front && (
               <div className="absolute bottom-4 left-4 flex gap-2">
                 <button
@@ -140,7 +126,7 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
             <p className="mt-1 font-serif-tc text-xs text-muted-foreground">{product.subtitle}</p>
 
             <div className="mt-4 flex items-baseline gap-3 border-b border-border/60 pb-5">
-              <span className="font-display text-3xl font-bold text-ink">
+              <span className="font-display text-3xl font-bold text-ink/60">
                 {formatPrice(product.price)}
               </span>
               {product.originalPrice && (
@@ -148,8 +134,8 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
                   {formatPrice(product.originalPrice)}
                 </span>
               )}
-              <span className="rounded bg-[#e8d3cb] px-2.5 py-0.5 font-sans text-xs font-medium tracking-wider text-[#7a3528]">
-                預購折扣
+              <span className="rounded bg-ink/10 px-2.5 py-0.5 font-sans text-xs font-medium tracking-wider text-ink/70">
+                SOLD OUT 已售完
               </span>
             </div>
 
@@ -157,11 +143,11 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
               {product.description}
             </div>
 
-            {/* 尺寸選擇 */}
+            {/* 尺寸選擇（已售完反灰鎖定） */}
             <div className="border-t border-border/60 py-4">
               <div className="flex items-center justify-between text-xs tracking-[0.2em]">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">SIZE 尺寸</span>
+                  <span className="font-medium text-muted-foreground">SIZE 尺寸</span>
                   <button
                     type="button"
                     onClick={() => setShowSizeGuide(true)}
@@ -170,47 +156,29 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
                     尺寸表
                   </button>
                 </div>
-                <span className="text-muted-foreground">{selectedSize}</span>
+                <span className="text-muted-foreground">全尺碼完售</span>
               </div>
               <div className="mt-3 grid grid-cols-4 gap-2">
-                {product.sizes.map((size) => {
-                  const active = size === selectedSize
-                  return (
-                    <button
-                      key={size}
-                      type="button"
-                      onClick={() => setSelectedSize(size)}
-                      className={cn(
-                        'border py-2 text-xs font-medium tracking-widest transition-colors',
-                        active
-                          ? 'border-ink bg-ink text-cream'
-                          : 'border-border bg-transparent hover:border-ink',
-                      )}
-                    >
-                      {size}
-                    </button>
-                  )
-                })}
+                {product.sizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    disabled
+                    className="cursor-not-allowed border border-border/50 bg-transparent py-2 text-xs font-medium tracking-widest text-muted-foreground/40 line-through"
+                  >
+                    {size}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* 加到購物車按鈕 */}
+            {/* 售完按鈕 */}
             <button
               type="button"
-              onClick={handleAddToCart}
-              disabled={added}
-              className={cn(
-                'mt-6 w-full py-4 text-xs font-medium tracking-[0.25em] text-cream transition-all duration-300',
-                added ? 'bg-burgundy' : 'bg-ink hover:bg-burgundy active:scale-[0.99]',
-              )}
+              disabled
+              className="mt-6 w-full cursor-not-allowed bg-ink/25 py-4 text-xs font-medium tracking-[0.25em] text-ink/60"
             >
-              {added ? (
-                <span className="flex items-center justify-center gap-2">
-                  <Check className="size-4" /> ADDED TO BAG
-                </span>
-              ) : (
-                `ADD TO CART — ${formatPrice(product.price)}`
-              )}
+              SOLD OUT — 已售完
             </button>
           </div>
 
