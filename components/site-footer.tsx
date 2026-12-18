@@ -5,7 +5,7 @@ import Image from 'next/image'
 
 export function SiteFooter() {
   const [activeModal, setActiveModal] = useState<'size' | 'shipping' | 'contact' | null>(null)
-  const [sizeTab, setSizeTab] = useState<'long-sleeve' | 'tshirt'>('long-sleeve')
+  const [sizeTab, setSizeTab] = useState<'drop-001' | 'drop-002'>('drop-002')
   const [copied, setCopied] = useState(false)
 
   const handleCopyEmail = () => {
@@ -44,7 +44,7 @@ export function SiteFooter() {
                     <button
                       type="button"
                       onClick={() => {
-                        setSizeTab('long-sleeve')
+                        setSizeTab('drop-002')
                         setActiveModal('size')
                       }}
                       className="text-left text-[#efe8da]/80 transition-colors hover:text-[#efe8da]"
@@ -125,34 +125,34 @@ export function SiteFooter() {
                 <div className="mt-4 grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => setSizeTab('long-sleeve')}
+                    onClick={() => setSizeTab('drop-001')}
                     className={`border px-2 py-2 font-mono transition-colors ${
-                      sizeTab === 'long-sleeve'
+                      sizeTab === 'drop-001'
                         ? 'border-[#efe8da] bg-[#efe8da] text-[#1e1c1a]'
                         : 'border-[#efe8da]/25 text-[#efe8da]/75 hover:border-[#efe8da]/60 hover:text-[#efe8da]'
                     }`}
                   >
                     <span className="block text-[11px] font-medium uppercase tracking-[0.2em]">
-                      Long Sleeve
+                      Drop 001
                     </span>
                     <span className="mt-0.5 block text-[10px] tracking-widest opacity-75">
-                      水洗長袖
+                      寬版短袖
                     </span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSizeTab('tshirt')}
+                    onClick={() => setSizeTab('drop-002')}
                     className={`border px-2 py-2 font-mono transition-colors ${
-                      sizeTab === 'tshirt'
+                      sizeTab === 'drop-002'
                         ? 'border-[#efe8da] bg-[#efe8da] text-[#1e1c1a]'
                         : 'border-[#efe8da]/25 text-[#efe8da]/75 hover:border-[#efe8da]/60 hover:text-[#efe8da]'
                     }`}
                   >
                     <span className="block text-[11px] font-medium uppercase tracking-[0.2em]">
-                      T-Shirts
+                      Drop 002
                     </span>
                     <span className="mt-0.5 block text-[10px] tracking-widest opacity-75">
-                      短袖
+                      水洗長袖
                     </span>
                   </button>
                 </div>
@@ -161,12 +161,12 @@ export function SiteFooter() {
                   <Image
                     key={sizeTab}
                     src={
-                      sizeTab === 'long-sleeve'
+                      sizeTab === 'drop-002'
                         ? '/images/size-guide-long-sleeve.png'
-                        : '/images/size-guide.jpg'
+                        : '/images/size-guide-short-sleeve.png'
                     }
                     alt={
-                      sizeTab === 'long-sleeve'
+                      sizeTab === 'drop-002'
                         ? 'VL Washed Long Sleeve Size Guide'
                         : 'VL Boxy Fit T-Shirt Size Guide'
                     }
