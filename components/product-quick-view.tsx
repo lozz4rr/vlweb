@@ -204,7 +204,7 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
             <h2 className="mt-1 font-serif font-serif-tc text-3xl font-bold tracking-tight text-ink md:text-4xl">
               {product.name}
             </h2>
-            <p className="mt-1 font-serif-tc text-xs text-muted-foreground">{product.subtitle}</p>
+            <p className="mt-2.5 font-serif-tc text-xs text-muted-foreground">{product.subtitle}</p>
 
             <div className="mt-4 flex items-baseline gap-3 border-b border-border/60 pb-5">
               <span
