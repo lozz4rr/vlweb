@@ -3,8 +3,14 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
-import { X } from 'lucide-react'
-import { formatPrice, type Product } from '@/lib/products'
+import { Check, X } from 'lucide-react'
+import { useCart } from '@/components/cart-context'
+import {
+  formatPrice,
+  getVariantStock,
+  isProductSoldOut,
+  type Product,
+} from '@/lib/products'
 import { cn } from '@/lib/utils'
 
 interface ProductQuickViewProps {
@@ -13,15 +19,27 @@ interface ProductQuickViewProps {
 }
 
 export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
+  const { addItem } = useCart()
+  const [selectedColor, setSelectedColor] = useState<string>('')
+  const [selectedSize, setSelectedSize] = useState<string>('M')
   const [activeSide, setActiveSide] = useState<'front' | 'back'>('front')
+  const [added, setAdded] = useState(false)
   const [showSizeGuide, setShowSizeGuide] = useState(false)
-
-  // 設定為全品項已售完
-  const isSoldOut = true
 
   useEffect(() => {
     if (product) {
+      const initialColor = product.colors[0]?.name ?? 'Standard'
+      const preferredSize = product.sizes[1] ?? product.sizes[0] ?? 'M'
+      const initialSize =
+        getVariantStock(product, initialColor, preferredSize) !== 0
+          ? preferredSize
+          : (product.sizes.find((s) => getVariantStock(product, initialColor, s) !== 0) ??
+            preferredSize)
+
+      setSelectedColor(initialColor)
+      setSelectedSize(initialSize)
       setActiveSide('front')
+      setAdded(false)
       setShowSizeGuide(false)
     }
   }, [product])
@@ -47,7 +65,42 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
 
   if (!product) return null
 
-  const currentImage = product.images[activeSide] || product.images.front
+  const activeColor = selectedColor || product.colors[0]?.name || 'Standard'
+  const currentImage =
+    activeSide === 'back' && product.images.back ? product.images.back : product.images.front
+  const isSoldOut = isProductSoldOut(product)
+  const isComingSoon = Boolean(product.comingSoon)
+  const selectedSizeStock = getVariantStock(product, activeColor, selectedSize)
+  const isSelectedSizeOut = selectedSizeStock === 0
+  const isUnavailable = isComingSoon || isSoldOut || isSelectedSizeOut
+  const sizeGuideSrc = product.sizeGuide ?? '/images/size-guide.jpg'
+
+  const handleColorSelect = (colorName: string) => {
+    setSelectedColor(colorName)
+    if (getVariantStock(product, colorName, selectedSize) === 0) {
+      const firstAvailable = product.sizes.find(
+        (s) => getVariantStock(product, colorName, s) !== 0,
+      )
+      if (firstAvailable) setSelectedSize(firstAvailable)
+    }
+  }
+
+  const handleAddToCart = () => {
+    if (isUnavailable || added) return
+    addItem(product, activeColor, selectedSize)
+    setAdded(true)
+    setTimeout(() => setAdded(false), 2000)
+  }
+
+  const sizeStatusText = isComingSoon
+    ? (product.launchLabel ?? '即將發售')
+    : isSoldOut
+      ? '全尺碼完售'
+      : selectedSizeStock === 0
+        ? `${selectedSize} 已售完`
+        : typeof selectedSizeStock === 'number'
+          ? `${selectedSize}（剩餘 ${selectedSizeStock} 件）`
+          : selectedSize
 
   return (
     <AnimatePresence>
@@ -79,43 +132,71 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
 
           {/* 圖片預覽區 */}
           <div className="relative aspect-square w-full shrink-0 bg-secondary md:w-1/2">
-            <Image
-              src={currentImage}
-              alt={product.name}
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover transition-opacity duration-300"
-              priority
-            />
+            {currentImage ? (
+              <Image
+                src={currentImage}
+                alt={product.name}
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover transition-opacity duration-300"
+                priority
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center px-8 text-center">
+                {product.drop && (
+                  <span className="font-mono text-[10px] uppercase tracking-[0.35em] text-burgundy">
+                    DROP {product.drop}
+                  </span>
+                )}
+                <p className="mt-3 font-display text-5xl font-extrabold tracking-[0.08em] text-ink">
+                  COMING
+                  <br />
+                  SOON
+                </p>
+                <div className="my-4 h-px w-10 bg-ink/20" />
+                <p className="font-mono text-[11px] tracking-[0.25em] text-muted-foreground">
+                  {product.launchLabel ?? 'PHOTOS SOON'}
+                </p>
+              </div>
+            )}
+
             {isSoldOut && (
               <div className="absolute left-4 top-4 bg-ink/85 px-3 py-1 text-[11px] font-medium tracking-[0.25em] text-cream backdrop-blur-sm">
                 SOLD OUT
               </div>
             )}
-            {product.images.back && product.images.back !== product.images.front && (
-              <div className="absolute bottom-4 left-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setActiveSide('front')}
-                  className={cn(
-                    'px-3 py-1 text-[11px] font-medium tracking-widest transition-colors',
-                    activeSide === 'front' ? 'bg-ink text-cream' : 'bg-cream/80 text-ink hover:bg-cream',
-                  )}
-                >
-                  FRONT
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveSide('back')}
-                  className={cn(
-                    'px-3 py-1 text-[11px] font-medium tracking-widest transition-colors',
-                    activeSide === 'back' ? 'bg-ink text-cream' : 'bg-cream/80 text-ink hover:bg-cream',
-                  )}
-                >
-                  BACK
-                </button>
+            {!isSoldOut && isComingSoon && currentImage && (
+              <div className="absolute left-4 top-4 bg-ink/85 px-3 py-1 text-[11px] font-medium tracking-[0.25em] text-cream backdrop-blur-sm">
+                COMING SOON
               </div>
             )}
+
+            {product.images.front &&
+              product.images.back &&
+              product.images.back !== product.images.front && (
+                <div className="absolute bottom-4 left-4 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSide('front')}
+                    className={cn(
+                      'px-3 py-1 text-[11px] font-medium tracking-widest transition-colors',
+                      activeSide === 'front' ? 'bg-ink text-cream' : 'bg-cream/80 text-ink hover:bg-cream',
+                    )}
+                  >
+                    FRONT
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSide('back')}
+                    className={cn(
+                      'px-3 py-1 text-[11px] font-medium tracking-widest transition-colors',
+                      activeSide === 'back' ? 'bg-ink text-cream' : 'bg-cream/80 text-ink hover:bg-cream',
+                    )}
+                  >
+                    BACK
+                  </button>
+                </div>
+              )}
           </div>
 
           {/* 內容設定區 */}
@@ -126,7 +207,12 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
             <p className="mt-1 font-serif-tc text-xs text-muted-foreground">{product.subtitle}</p>
 
             <div className="mt-4 flex items-baseline gap-3 border-b border-border/60 pb-5">
-              <span className="font-display text-3xl font-bold text-ink/60">
+              <span
+                className={cn(
+                  'font-display text-3xl font-bold',
+                  isSoldOut ? 'text-ink/60' : 'text-ink',
+                )}
+              >
                 {formatPrice(product.price)}
               </span>
               {product.originalPrice && (
@@ -134,20 +220,68 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
                   {formatPrice(product.originalPrice)}
                 </span>
               )}
-              <span className="rounded bg-ink/10 px-2.5 py-0.5 font-sans text-xs font-medium tracking-wider text-ink/70">
-                SOLD OUT 已售完
-              </span>
+              {isSoldOut ? (
+                <span className="rounded bg-ink/10 px-2.5 py-0.5 font-sans text-xs font-medium tracking-wider text-ink/70">
+                  SOLD OUT 已售完
+                </span>
+              ) : isComingSoon ? (
+                <span className="rounded bg-ink/10 px-2.5 py-0.5 font-sans text-xs font-medium tracking-wider text-ink/75">
+                  {product.launchLabel ?? 'COMING SOON'}
+                </span>
+              ) : (
+                product.originalPrice && (
+                  <span className="rounded bg-[#e8d3cb] px-2.5 py-0.5 font-sans text-xs font-medium tracking-wider text-[#7a3528]">
+                    預購折扣
+                  </span>
+                )
+              )}
             </div>
 
             <div className="py-5 font-serif-tc text-[15px] leading-relaxed text-ink/85 whitespace-pre-line">
               {product.description}
             </div>
 
-            {/* 尺寸選擇（已售完反灰鎖定） */}
+            {/* 顏色選擇（超過 1 色時顯示） */}
+            {product.colors.length > 1 && (
+              <div className="border-t border-border/60 py-4">
+                <div className="flex items-center justify-between text-xs tracking-[0.2em]">
+                  <span className="font-medium">COLOR 顏色</span>
+                  <span className="text-muted-foreground">{activeColor}</span>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {product.colors.map((color) => {
+                    const active = color.name === activeColor
+                    return (
+                      <button
+                        key={color.name}
+                        type="button"
+                        onClick={() => handleColorSelect(color.name)}
+                        className={cn(
+                          'flex items-center gap-2 border px-3.5 py-2 text-xs font-medium tracking-wider transition-colors',
+                          active
+                            ? 'border-ink bg-ink text-cream'
+                            : 'border-border bg-transparent text-ink hover:border-ink',
+                        )}
+                      >
+                        <span
+                          className="size-3 rounded-full border border-black/15"
+                          style={{ backgroundColor: color.hex }}
+                        />
+                        {color.name}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 尺寸選擇 */}
             <div className="border-t border-border/60 py-4">
               <div className="flex items-center justify-between text-xs tracking-[0.2em]">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-muted-foreground">SIZE 尺寸</span>
+                  <span className={cn('font-medium', isSoldOut && 'text-muted-foreground')}>
+                    SIZE 尺寸
+                  </span>
                   <button
                     type="button"
                     onClick={() => setShowSizeGuide(true)}
@@ -156,29 +290,82 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
                     尺寸表
                   </button>
                 </div>
-                <span className="text-muted-foreground">全尺碼完售</span>
+                <span
+                  className={cn(
+                    'text-muted-foreground',
+                    typeof selectedSizeStock === 'number' &&
+                      selectedSizeStock > 0 &&
+                      selectedSizeStock <= 3 &&
+                      !isComingSoon &&
+                      'font-medium text-[#7a3528]',
+                  )}
+                >
+                  {sizeStatusText}
+                </span>
               </div>
-              <div className="mt-3 grid grid-cols-4 gap-2">
-                {product.sizes.map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    disabled
-                    className="cursor-not-allowed border border-border/50 bg-transparent py-2 text-xs font-medium tracking-widest text-muted-foreground/40 line-through"
-                  >
-                    {size}
-                  </button>
-                ))}
+
+              <div
+                className={cn(
+                  'mt-3 grid gap-2',
+                  product.sizes.length === 5 ? 'grid-cols-5' : 'grid-cols-4',
+                )}
+              >
+                {product.sizes.map((size) => {
+                  const stock = getVariantStock(product, activeColor, size)
+                  const out = stock === 0
+                  const active = size === selectedSize && !out && !isComingSoon
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      disabled={out || isSoldOut}
+                      onClick={() => setSelectedSize(size)}
+                      className={cn(
+                        'border py-2 text-xs font-medium transition-colors',
+                        product.sizes.length === 5 ? 'tracking-wider' : 'tracking-widest',
+                        out || isSoldOut
+                          ? 'cursor-not-allowed border-border/50 bg-transparent text-muted-foreground/40 line-through'
+                          : isComingSoon
+                            ? 'cursor-default border-border/70 bg-transparent text-ink/70'
+                            : active
+                              ? 'border-ink bg-ink text-cream'
+                              : 'border-border bg-transparent hover:border-ink',
+                      )}
+                    >
+                      {size}
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
-            {/* 售完按鈕 */}
+            {/* 購買／狀態按鈕 */}
             <button
               type="button"
-              disabled
-              className="mt-6 w-full cursor-not-allowed bg-ink/25 py-4 text-xs font-medium tracking-[0.25em] text-ink/60"
+              onClick={handleAddToCart}
+              disabled={isUnavailable || added}
+              className={cn(
+                'mt-6 w-full py-4 text-xs font-medium tracking-[0.25em] transition-all duration-300',
+                added
+                  ? 'bg-burgundy text-cream'
+                  : isUnavailable
+                    ? 'cursor-not-allowed bg-ink/20 text-ink/60'
+                    : 'bg-ink text-cream hover:bg-burgundy active:scale-[0.99]',
+              )}
             >
-              SOLD OUT — 已售完
+              {added ? (
+                <span className="flex items-center justify-center gap-2">
+                  <Check className="size-4" /> ADDED TO BAG
+                </span>
+              ) : isComingSoon ? (
+                `COMING SOON — ${product.launchLabel ?? '即將發售'}`
+              ) : isSoldOut ? (
+                'SOLD OUT — 已售完'
+              ) : isSelectedSizeOut ? (
+                `${selectedSize} 已售完`
+              ) : (
+                `ADD TO CART — ${formatPrice(product.price)}`
+              )}
             </button>
           </div>
 
@@ -197,7 +384,9 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
               >
                 <div className="flex items-center justify-between pb-3">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#d4af37]">HELP</p>
+                    <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[#d4af37]">
+                      HELP
+                    </p>
                     <h3 className="font-display text-xl font-bold tracking-wide">SIZE GUIDE</h3>
                   </div>
                   <button
@@ -211,8 +400,8 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
                 </div>
                 <div className="relative aspect-[4/5] w-full overflow-hidden border border-[#efe8da]/10 bg-[#f4efe6]">
                   <Image
-                    src="/images/size-guide.jpg"
-                    alt="VL Boxy Fit T-Shirt Size Guide"
+                    src={sizeGuideSrc}
+                    alt={`${product.name} Size Guide`}
                     fill
                     className="object-contain"
                   />
