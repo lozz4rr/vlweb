@@ -73,7 +73,7 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
   const selectedSizeStock = getVariantStock(product, activeColor, selectedSize)
   const isSelectedSizeOut = selectedSizeStock === 0
   const isUnavailable = isComingSoon || isSoldOut || isSelectedSizeOut
-  const sizeGuideSrc = product.sizeGuide ?? '/images/size-guide.jpg'
+  const sizeGuideSrc = product.sizeGuide ?? '/images/size-guide-short-sleeve.png'
 
   const handleColorSelect = (colorName: string) => {
     setSelectedColor(colorName)
