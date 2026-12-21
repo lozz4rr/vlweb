@@ -55,10 +55,14 @@ export function ProductCard({ product, index, onView }: ProductCardProps) {
               <br />
               SOON
             </p>
-            <div className="my-4 h-px w-10 bg-ink/20" />
-            <p className="font-mono text-[10px] tracking-[0.25em] text-muted-foreground">
-              {product.launchLabel ?? 'PHOTOS SOON'}
-            </p>
+            {product.launchLabel && (
+              <>
+                <div className="my-4 h-px w-10 bg-ink/20" />
+                <p className="font-mono text-[10px] tracking-[0.25em] text-muted-foreground">
+                  {product.launchLabel}
+                </p>
+              </>
+            )}
           </div>
         )}
 
