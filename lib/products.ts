@@ -100,20 +100,20 @@ export const products: Product[] = [
     price: 990,
     drop: '002',
     isNew: true,
-    comingSoon: true, // 禮拜天開賣時改成 false
-    launchLabel: '12/20 開賣',
+    comingSoon: true, // 開賣時改成 false
+    // launchLabel: '確定日期後可填寫，例如 12/27 開賣',
     fit: 'WASHED LONG SLEEVE',
     description:
       '取自排灣文化中的人形紋意象，承載人與文化之間的連結。\n透過一個個身影，留下屬於我們的文化印記。\n\nInspired by human figure motifs in Paiwan culture, reflecting our cultural connections. Each figure carries a mark of who we are.',
     colors: [
-      { name: 'Cream 米白', hex: '#efe8da' },
-      { name: 'Grey 灰', hex: '#7a7875' },
+      { name: '水洗白', hex: '#efe8da' },
+      { name: '水洗灰', hex: '#7a7875' },
     ],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     // 之後想控管長袖庫存，打開下方註解並填入數字即可：
     // colorStock: {
-    //   'Cream 米白': { S: 3, M: 5, L: 5, XL: 3, XXL: 1 },
-    //   'Grey 灰': { S: 3, M: 5, L: 5, XL: 3, XXL: 1 },
+    //   '水洗白': { S: 3, M: 5, L: 5, XL: 3, XXL: 1 },
+    //   '水洗灰': { S: 3, M: 5, L: 5, XL: 3, XXL: 1 },
     // },
     sizeGuide: '/images/size-guide-long-sleeve.png',
     images: {
@@ -122,7 +122,7 @@ export const products: Product[] = [
     },
     graphics: ['pinuqulijuan'],
     sold: 0,
-    releasedAt: '2026-12-20',
+    releasedAt: '',
   },
 
   // ================= DROP 001 =================
@@ -134,7 +134,7 @@ export const products: Product[] = [
     originalPrice: 790,
     drop: '001',
     isNew: true,
-    soldOut: true, // 下週開賣時改成 false，並可打開下方 stock 填入各尺寸件數
+    soldOut: true, // 重開賣時改成 false，並可打開下方 stock 填入各尺寸件數
     // stock: { S: 2, M: 3, L: 0, XL: 1 },
     fit: 'HEAVYWEIGHT BOXY FIT',
     description:
@@ -158,7 +158,7 @@ export const products: Product[] = [
     originalPrice: 790,
     drop: '001',
     isNew: true,
-    soldOut: true, // 下週開賣時改成 false，並可打開下方 stock 填入各尺寸件數
+    soldOut: true, // 重開賣時改成 false，並可打開下方 stock 填入各尺寸件數
     // stock: { S: 2, M: 3, L: 2, XL: 0 },
     fit: 'RELAXED FIT',
     description:
