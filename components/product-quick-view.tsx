@@ -153,10 +153,14 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
                   <br />
                   SOON
                 </p>
-                <div className="my-4 h-px w-10 bg-ink/20" />
-                <p className="font-mono text-[11px] tracking-[0.25em] text-muted-foreground">
-                  {product.launchLabel ?? 'PHOTOS SOON'}
-                </p>
+                {product.launchLabel && (
+                  <>
+                    <div className="my-4 h-px w-10 bg-ink/20" />
+                    <p className="font-mono text-[11px] tracking-[0.25em] text-muted-foreground">
+                      {product.launchLabel}
+                    </p>
+                  </>
+                )}
               </div>
             )}
 
@@ -358,7 +362,7 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
                   <Check className="size-4" /> ADDED TO BAG
                 </span>
               ) : isComingSoon ? (
-                `COMING SOON — ${product.launchLabel ?? '即將發售'}`
+                product.launchLabel ? `COMING SOON — ${product.launchLabel}` : 'COMING SOON'
               ) : isSoldOut ? (
                 'SOLD OUT — 已售完'
               ) : isSelectedSizeOut ? (
