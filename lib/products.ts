@@ -101,7 +101,6 @@ export const products: Product[] = [
     drop: '002',
     isNew: true,
     comingSoon: true, // 開賣時改成 false
-    // launchLabel: '確定日期後可填寫，例如 12/27 開賣',
     fit: 'WASHED LONG SLEEVE',
     description:
       '取自排灣文化中的人形紋意象，承載人與文化之間的連結。\n透過一個個身影，留下屬於我們的文化印記。\n\nInspired by human figure motifs in Paiwan culture, reflecting our cultural connections. Each figure carries a mark of who we are.',
@@ -117,7 +116,7 @@ export const products: Product[] = [
     // },
     sizeGuide: '/images/size-guide-long-sleeve.png',
     images: {
-      // 有商品圖後再上傳到 public/images/ 並填上路徑，例如 '/images/pinuqulijuan-front.jpg'
+      // 背面無設計，維持不填 back 即不會出現 FRONT / BACK 切換
       front: '',
     },
     graphics: ['pinuqulijuan'],
@@ -130,8 +129,7 @@ export const products: Product[] = [
     id: 'vulung',
     name: 'vulung／百步蛇',
     subtitle: '百步蛇與太陽',
-    price: 680,
-    originalPrice: 790,
+    price: 790,
     drop: '001',
     isNew: true,
     soldOut: true, // 重開賣時改成 false，並可打開下方 stock 填入各尺寸件數
@@ -154,8 +152,7 @@ export const products: Product[] = [
     id: 'kadjiadji',
     name: 'kadjiadji／蝴蝶',
     subtitle: '蝴蝶',
-    price: 680,
-    originalPrice: 790,
+    price: 790,
     drop: '001',
     isNew: true,
     soldOut: true, // 重開賣時改成 false，並可打開下方 stock 填入各尺寸件數
