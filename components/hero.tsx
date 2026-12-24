@@ -36,7 +36,7 @@ export function Hero() {
           transition={{ duration: 1, delay: 0.2 }}
           className="mb-6 text-[11px] font-medium tracking-[0.4em]"
         >
-          DROP 001 — AUTUMN 2026
+          DROP 002 — WINTER 2026
         </motion.p>
         <motion.h1
           initial={{ opacity: 0, y: 24 }}
@@ -54,12 +54,26 @@ export function Hero() {
         >
           Made today. Tradition tomorrow.
         </motion.p>
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 1 }}
+          className="mt-7 flex flex-col items-center gap-1.5 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+        >
+          <span className="h-px w-10 bg-cream/45" aria-hidden />
+          <p className="pt-1 text-[11px] font-medium tracking-[0.28em] text-cream/85">
+            12.25 — 12.30 限定
+          </p>
+          <p className="font-serif-tc text-xs tracking-[0.12em] text-cream/95 sm:text-sm sm:tracking-[0.2em]">
+            整筆訂單消費滿 NT$ 2,026 享 85 折
+          </p>
+        </motion.div>
         <motion.a
           href="#new-drop"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 1.2 }}
-          className="mt-10 border border-cream px-8 py-4 text-xs font-medium tracking-[0.25em] transition-colors duration-500 hover:bg-cream hover:text-ink"
+          className="mt-8 border border-cream px-8 py-4 text-xs font-medium tracking-[0.25em] transition-colors duration-500 hover:bg-cream hover:text-ink"
         >
           SHOP THE COLLECTION →
         </motion.a>
