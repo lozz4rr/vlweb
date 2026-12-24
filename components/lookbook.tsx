@@ -5,10 +5,10 @@ import { motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
 const looks = [
-  { src: '/images/look-1.png', alt: 'Model in an off-white butterfly graphic tee leaning on a weathered wall', className: 'md:col-span-5 md:row-span-2 aspect-[3/4] md:aspect-auto', caption: 'LOOK 01' },
-  { src: '/images/look-2.png', alt: 'Model in a black sun graphic tee on a vintage scooter on a mountain road', className: 'md:col-span-7 aspect-[4/3]', caption: 'LOOK 02' },
-  { src: '/images/look-4.png', alt: 'Hands screen printing a snake graphic in the studio', className: 'md:col-span-3 aspect-square', caption: 'LOOK 03' },
-  { src: '/images/look-3.png', alt: 'Two friends in brown and cream logo tees walking past a retro storefront', className: 'md:col-span-4 aspect-[3/4] md:aspect-auto', caption: 'LOOK 04' },
+  { src: '/images/winter-look-1.jpg', alt: 'Model wearing the washed white pinuqulijuan long sleeve against a concrete wall', className: 'md:col-span-5 md:row-span-2 aspect-[3/4] md:aspect-auto', caption: 'LOOK 01' },
+  { src: '/images/winter-look-2.jpg', alt: 'Close-up of the Visual Legacy script print on the washed grey long sleeve hem', className: 'md:col-span-7 aspect-[3/2]', caption: 'LOOK 02' },
+  { src: '/images/winter-look-3.jpg', alt: 'Model wearing the washed grey pinuqulijuan long sleeve against a concrete wall with leaves', className: 'md:col-span-3 aspect-[3/4]', caption: 'LOOK 03' },
+  { src: '/images/winter-look-4.jpg', alt: 'Close-up of the brown geometric sleeve motif and Visual Legacy print on the washed white long sleeve', className: 'md:col-span-4 aspect-[3/4] md:aspect-auto', caption: 'LOOK 04' },
 ]
 
 export function Lookbook() {
