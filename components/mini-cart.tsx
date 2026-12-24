@@ -10,8 +10,8 @@ import { formatPrice } from '@/lib/products'
 const SHIPPING_FEE = 50
 const DISCOUNT_THRESHOLD = 2026
 const DISCOUNT_RATE = 0.85
-// 活動時間（台灣時間 UTC+8）：2026/12/25 22:30 ～ 2026/12/30 23:59:59
-const PROMO_START = new Date('2026-12-25T22:30:00+08:00').getTime()
+// 活動時間（台灣時間 UTC+8）：2026/12/25 22:00 ～ 2026/12/30 23:59:59
+const PROMO_START = new Date('2026-12-25T22:00:00+08:00').getTime()
 const PROMO_END = new Date('2026-12-30T23:59:59+08:00').getTime()
 
 function getProductColor(productId: string, productName: string, fallbackColor?: string): string {
