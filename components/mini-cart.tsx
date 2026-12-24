@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Minus, Plus, X } from 'lucide-react'
@@ -10,6 +10,9 @@ import { formatPrice } from '@/lib/products'
 const SHIPPING_FEE = 50
 const DISCOUNT_THRESHOLD = 2026
 const DISCOUNT_RATE = 0.85
+// 活動時間（台灣時間 UTC+8）：2026/12/25 22:30 ～ 2026/12/30 23:59:59
+const PROMO_START = new Date('2026-12-25T22:30:00+08:00').getTime()
+const PROMO_END = new Date('2026-12-30T23:59:59+08:00').getTime()
 
 function getProductColor(productId: string, productName: string, fallbackColor?: string): string {
   const checkStr = `${productId} ${productName}`.toLowerCase()
@@ -24,6 +27,17 @@ function getProductColor(productId: string, productName: string, fallbackColor?:
 
 export function MiniCart() {
   const { items, isOpen, closeCart, subtotal, count, lastAddedKey, updateQuantity, removeItem } = useCart()
+  const [isPromoActive, setIsPromoActive] = useState(false)
+
+  useEffect(() => {
+    const checkPromo = () => {
+      const now = Date.now()
+      setIsPromoActive(now >= PROMO_START && now <= PROMO_END)
+    }
+    checkPromo()
+    const timer = setInterval(checkPromo, 15000)
+    return () => clearInterval(timer)
+  }, [isOpen])
 
   useEffect(() => {
     if (!isOpen) return
@@ -37,12 +51,20 @@ export function MiniCart() {
   }, [isOpen, closeCart])
 
   const remaining = Math.max(DISCOUNT_THRESHOLD - subtotal, 0)
-  const hasDiscount = subtotal >= DISCOUNT_THRESHOLD
+  const hasDiscount = isPromoActive && subtotal >= DISCOUNT_THRESHOLD
   const discountedSubtotal = hasDiscount ? Math.round(subtotal * DISCOUNT_RATE) : subtotal
   const discountAmount = subtotal - discountedSubtotal
   const finalTotal = discountedSubtotal + SHIPPING_FEE
 
   const handleCheckout = () => {
+    const now = Date.now()
+    const promoNow = now >= PROMO_START && now <= PROMO_END
+    setIsPromoActive(promoNow)
+    const activeDiscount = promoNow && subtotal >= DISCOUNT_THRESHOLD
+    const checkoutSubtotal = activeDiscount ? Math.round(subtotal * DISCOUNT_RATE) : subtotal
+    const checkoutDiscountAmount = subtotal - checkoutSubtotal
+    const checkoutTotal = checkoutSubtotal + SHIPPING_FEE
+
     const itemsList = items
       .map((item) => {
         const correctColor = getProductColor(item.product.id, item.product.name, item.color)
@@ -52,12 +74,12 @@ export function MiniCart() {
       })
       .join(' ; ')
 
-    const discountNote = hasDiscount
-      ? ` | 滿 ${DISCOUNT_THRESHOLD.toLocaleString()} 打 85 折 (-NT$ ${discountAmount.toLocaleString()})`
+    const discountNote = activeDiscount
+      ? ` | 滿 ${DISCOUNT_THRESHOLD.toLocaleString()} 打 85 折 (-NT$ ${checkoutDiscountAmount.toLocaleString()})`
       : ''
     const itemsDescription = `${itemsList}${discountNote}`
 
-    const totalAmount = `NT$ ${finalTotal.toLocaleString()} 元`
+    const totalAmount = `NT$ ${checkoutTotal.toLocaleString()} 元`
 
     const params = new URLSearchParams()
     params.set('items', itemsDescription)
@@ -207,13 +229,14 @@ export function MiniCart() {
                       <span>超商運費 (7-11 / 全家)</span>
                       <span>{formatPrice(SHIPPING_FEE)}</span>
                     </div>
-                    {remaining > 0 ? (
-                      <p className="pt-1 text-[11px] text-muted-foreground">
-                        再消費 {formatPrice(remaining)} 即可享 85 折優惠（運費另計）。
-                      </p>
-                    ) : (
-                      <p className="pt-1 text-[11px] text-burgundy">已達成滿 {formatPrice(DISCOUNT_THRESHOLD)} 打 85 折優惠！</p>
-                    )}
+                    {isPromoActive &&
+                      (remaining > 0 ? (
+                        <p className="pt-1 text-[11px] text-muted-foreground">
+                          再消費 {formatPrice(remaining)} 即可享 85 折優惠（運費另計）。
+                        </p>
+                      ) : (
+                        <p className="pt-1 text-[11px] text-burgundy">已達成滿 {formatPrice(DISCOUNT_THRESHOLD)} 打 85 折優惠！</p>
+                      ))}
                   </div>
 
                   <div className="mb-5 flex items-baseline justify-between border-t border-border/60 pt-3">
