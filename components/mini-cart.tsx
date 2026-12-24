@@ -8,9 +8,10 @@ import { useCart } from '@/components/cart-context'
 import { formatPrice } from '@/lib/products'
 
 const SHIPPING_FEE = 50
-const FREE_SHIPPING_THRESHOLD = 2000
+const DISCOUNT_THRESHOLD = 2026
+const DISCOUNT_RATE = 0.85
 
-function getProductColor(productId: string, productName: string): string {
+function getProductColor(productId: string, productName: string, fallbackColor?: string): string {
   const checkStr = `${productId} ${productName}`.toLowerCase()
   if (checkStr.includes('vulung') || checkStr.includes('百步蛇')) {
     return 'Black 黑'
@@ -18,7 +19,7 @@ function getProductColor(productId: string, productName: string): string {
   if (checkStr.includes('kadjiadji') || checkStr.includes('蝴蝶')) {
     return 'White 白'
   }
-  return 'Standard'
+  return fallbackColor || 'Standard'
 }
 
 export function MiniCart() {
@@ -35,19 +36,26 @@ export function MiniCart() {
     }
   }, [isOpen, closeCart])
 
-  const remaining = Math.max(FREE_SHIPPING_THRESHOLD - subtotal, 0)
-  const currentShipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE
-  const finalTotal = subtotal + currentShipping
+  const remaining = Math.max(DISCOUNT_THRESHOLD - subtotal, 0)
+  const hasDiscount = subtotal >= DISCOUNT_THRESHOLD
+  const discountedSubtotal = hasDiscount ? Math.round(subtotal * DISCOUNT_RATE) : subtotal
+  const discountAmount = subtotal - discountedSubtotal
+  const finalTotal = discountedSubtotal + SHIPPING_FEE
 
   const handleCheckout = () => {
-    const itemsDescription = items
+    const itemsList = items
       .map((item) => {
-        const correctColor = getProductColor(item.product.id, item.product.name)
+        const correctColor = getProductColor(item.product.id, item.product.name, item.color)
         // 直接取用使用者選取的尺寸 item.size
         const actualSize = item.size || 'M'
         return `${item.product.name} (${correctColor} / 尺寸: ${actualSize}) x${item.quantity}`
       })
       .join(' ; ')
+
+    const discountNote = hasDiscount
+      ? ` | 滿 ${DISCOUNT_THRESHOLD.toLocaleString()} 打 85 折 (-NT$ ${discountAmount.toLocaleString()})`
+      : ''
+    const itemsDescription = `${itemsList}${discountNote}`
 
     const totalAmount = `NT$ ${finalTotal.toLocaleString()} 元`
 
@@ -115,7 +123,7 @@ export function MiniCart() {
               <>
                 <ul className="flex-1 divide-y divide-border overflow-y-auto px-6">
                   {items.map((item) => {
-                    const itemDisplayColor = getProductColor(item.product.id, item.product.name)
+                    const itemDisplayColor = getProductColor(item.product.id, item.product.name, item.color)
                     // 直接取用選定的實際尺寸，不做覆蓋
                     const itemDisplaySize = item.size || 'M'
 
@@ -189,16 +197,22 @@ export function MiniCart() {
                       <span>商品小計 (Subtotal)</span>
                       <span>{formatPrice(subtotal)}</span>
                     </div>
+                    {hasDiscount && (
+                      <div className="flex justify-between text-burgundy">
+                        <span>滿 {DISCOUNT_THRESHOLD.toLocaleString()} 打 85 折</span>
+                        <span>-{formatPrice(discountAmount)}</span>
+                      </div>
+                    )}
                     <div className="flex justify-between">
                       <span>超商運費 (7-11 / 全家)</span>
-                      <span>{currentShipping === 0 ? '免運' : formatPrice(currentShipping)}</span>
+                      <span>{formatPrice(SHIPPING_FEE)}</span>
                     </div>
                     {remaining > 0 ? (
                       <p className="pt-1 text-[11px] text-muted-foreground">
-                        再消費 {formatPrice(remaining)} 即可享免運優惠。
+                        再消費 {formatPrice(remaining)} 即可享 85 折優惠（運費另計）。
                       </p>
                     ) : (
-                      <p className="pt-1 text-[11px] text-burgundy">已達成免運優惠！</p>
+                      <p className="pt-1 text-[11px] text-burgundy">已達成滿 {formatPrice(DISCOUNT_THRESHOLD)} 打 85 折優惠！</p>
                     )}
                   </div>
 
