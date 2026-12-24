@@ -16,7 +16,7 @@ export function Lookbook() {
     <section id="lookbook" className="mx-auto max-w-[1440px] scroll-mt-16 px-5 py-24 md:px-10 md:py-32">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
-          <p className="text-[11px] font-medium tracking-[0.35em] text-burgundy">AUTUMN 2026</p>
+          <p className="text-[11px] font-medium tracking-[0.35em] text-burgundy">WINTER 2026</p>
           <h2 className="mt-3 font-display text-5xl font-extrabold leading-none tracking-tight md:text-7xl">LOOKBOOK</h2>
         </div>
       </div>
