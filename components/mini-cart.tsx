@@ -227,7 +227,7 @@ export function MiniCart() {
                       </div>
                     )}
                     <div className="flex justify-between">
-                      <span>超商運費 (7-11 / 全家)</span>
+                      <span>超商運費 (7-11)</span>
                       <span>{formatPrice(SHIPPING_FEE)}</span>
                     </div>
                     {isPromoActive &&
