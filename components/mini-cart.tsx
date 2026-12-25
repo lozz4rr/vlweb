@@ -10,8 +10,8 @@ import { formatPrice } from '@/lib/products'
 const SHIPPING_FEE = 50
 const DISCOUNT_THRESHOLD = 2026
 const DISCOUNT_RATE = 0.85
-// 活動時間（台灣時間 UTC+8）：2026/12/25 22:00 ～ 2026/12/30 23:59:59
-const PROMO_START = new Date('2026-12-25T22:00:00+08:00').getTime()
+// 活動時間（台灣時間 UTC+8）：2026/12/25 22:30 ～ 2026/12/30 23:59:59
+const PROMO_START = new Date('2026-12-25T22:30:00+08:00').getTime()
 const PROMO_END = new Date('2026-12-30T23:59:59+08:00').getTime()
 
 function getProductColor(productId: string, productName: string, fallbackColor?: string): string {
@@ -68,7 +68,6 @@ export function MiniCart() {
     const itemsList = items
       .map((item) => {
         const correctColor = getProductColor(item.product.id, item.product.name, item.color)
-        // 直接取用使用者選取的尺寸 item.size
         const actualSize = item.size || 'M'
         return `${item.product.name} (${correctColor} / 尺寸: ${actualSize}) x${item.quantity}`
       })
@@ -146,7 +145,6 @@ export function MiniCart() {
                 <ul className="flex-1 divide-y divide-border overflow-y-auto px-6">
                   {items.map((item) => {
                     const itemDisplayColor = getProductColor(item.product.id, item.product.name, item.color)
-                    // 直接取用選定的實際尺寸，不做覆蓋
                     const itemDisplaySize = item.size || 'M'
 
                     return (
@@ -160,7 +158,11 @@ export function MiniCart() {
                       >
                         <div className="relative aspect-[4/5] w-24 shrink-0 overflow-hidden bg-secondary">
                           <Image
-                            src={item.product.images.front || '/placeholder.svg'}
+                            src={
+                              item.product.colorImages?.[itemDisplayColor]?.front ||
+                              item.product.images.front ||
+                              '/placeholder.svg'
+                            }
                             alt={item.product.name}
                             fill
                             sizes="96px"
@@ -175,12 +177,11 @@ export function MiniCart() {
                             </div>
                             <p className="text-sm font-medium">{formatPrice(item.product.price * item.quantity)}</p>
                           </div>
-                          
-                          {/* 購物車顯示格式：印色 Black 黑 / 尺寸 M */}
+
                           <p className="mt-1 text-xs tracking-wide text-muted-foreground">
                             印色 {itemDisplayColor} / 尺寸 {itemDisplaySize}
                           </p>
-                          
+
                           <div className="mt-auto flex items-center justify-between pt-3">
                             <div className="flex items-center border border-border">
                               <button
