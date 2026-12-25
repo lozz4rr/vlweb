@@ -27,21 +27,30 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null)
 
 const MAX_QUANTITY = 10
+const VALID_SIZES = ['S', 'M', 'L', 'XL', 'XXL', '2XL']
+
+function isSizeValue(value?: string, productSizes: string[] = []): boolean {
+  if (!value) return false
+  const normalized = value.trim().toUpperCase()
+  return (
+    VALID_SIZES.includes(normalized) ||
+    productSizes.some((s) => s.trim().toUpperCase() === normalized)
+  )
+}
 
 // 顏色固定規則
 function resolveColor(product: Product, inputColor?: string): string {
   const checkStr = `${product.id} ${product.name}`.toLowerCase()
   if (checkStr.includes('vulung') || checkStr.includes('百步蛇')) return 'Black 黑'
   if (checkStr.includes('kadjiadji') || checkStr.includes('蝴蝶')) return 'White 白'
-  return inputColor || product.colors[0]?.name || 'Standard'
+  return inputColor?.trim() || product.colors[0]?.name || 'Standard'
 }
 
-// 尺寸判斷：檢查是否為標準尺寸
-function resolveSize(arg1: string, arg2?: string): string {
-  const validSizes = ['S', 'M', 'L', 'XL', '2XL']
-  if (validSizes.includes(arg1?.trim().toUpperCase())) return arg1.trim().toUpperCase()
-  if (arg2 && validSizes.includes(arg2.trim().toUpperCase())) return arg2.trim().toUpperCase()
-  return arg1 || 'M'
+// 尺寸判斷：檢查是否為標準尺寸（含 XXL）或該商品定義的尺寸
+function resolveSize(arg1: string, arg2?: string, productSizes: string[] = []): string {
+  if (isSizeValue(arg1, productSizes)) return arg1.trim().toUpperCase()
+  if (arg2 && isSizeValue(arg2, productSizes)) return arg2.trim().toUpperCase()
+  return 'M'
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
@@ -50,9 +59,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [lastAddedKey, setLastAddedKey] = useState<string | null>(null)
 
   const addItem = useCallback((product: Product, param1: string, param2?: string) => {
-    // 自動識別哪個參數是尺寸、哪個是顏色，徹底杜絕參數順序相反的錯誤
-    const size = resolveSize(param1, param2)
-    const color = resolveColor(product, param2?.includes('黑') || param2?.includes('白') ? param2 : param1)
+    // 自動識別哪個參數是尺寸、哪個是顏色，相容「水洗灰 / XXL」與參數對調的情況
+    const size = resolveSize(param1, param2, product.sizes)
+    const rawColor = isSizeValue(param1, product.sizes) ? param2 : param1
+    const color = resolveColor(product, rawColor)
 
     const key = `${product.id}-${size}-${color}`
     setItems((prev) => {
