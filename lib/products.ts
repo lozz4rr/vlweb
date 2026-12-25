@@ -34,7 +34,7 @@ export interface Product {
   stock?: Record<string, number>
   /** 多色商品：各顏色各尺寸剩餘件數 */
   colorStock?: Record<string, Record<string, number>>
-  /** 商品專屬尺寸表路徑（不填則預設 /images/size-guide-short-sleeve.png） */
+  /** 商品專屬尺寸表路徑（不填則預設 /images/size-guide-short-sleeve.jpg） */
   sizeGuide?: string
   images: {
     front: string
