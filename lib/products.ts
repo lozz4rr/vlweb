@@ -102,7 +102,7 @@ export const products: Product[] = [
     price: 990,
     drop: '002',
     isNew: true,
-    comingSoon: true, // 今晚 22:30 開賣時改成 false
+    comingSoon: false, // 今晚 22:30 開賣時改成 false
     // launchLabel: '確定日期後可填寫，例如 12/27 開賣',
     fit: 'WASHED LONG SLEEVE',
     description:
@@ -146,7 +146,7 @@ export const products: Product[] = [
     price: 790,
     drop: '001',
     isNew: true,
-    soldOut: true, // 重開賣時改成 false，並可打開下方 stock 填入各尺寸件數
+    soldOut: false, // 重開賣時改成 false，並可打開下方 stock 填入各尺寸件數
     // stock: { S: 2, M: 3, L: 0, XL: 1 },
     fit: 'HEAVYWEIGHT BOXY FIT',
     description:
@@ -169,7 +169,7 @@ export const products: Product[] = [
     price: 790,
     drop: '001',
     isNew: true,
-    soldOut: true, // 重開賣時改成 false，並可打開下方 stock 填入各尺寸件數
+    soldOut: false, // 重開賣時改成 false，並可打開下方 stock 填入各尺寸件數
     // stock: { S: 2, M: 3, L: 2, XL: 0 },
     fit: 'RELAXED FIT',
     description:
