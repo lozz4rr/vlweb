@@ -117,7 +117,7 @@ export const products: Product[] = [
     //   '水洗白': { S: 3, M: 5, L: 5, XL: 3, XXL: 1 },
     //   '水洗灰': { S: 3, M: 5, L: 5, XL: 3, XXL: 1 },
     // },
-    sizeGuide: '/images/size-guide-long-sleeve.png',
+    sizeGuide: '/images/size-guide-long-sleeve.jpg',
     images: {
       // 列表預設顯示水洗白，滑鼠移過去自動切換水洗灰
       front: '/images/pinuqulijuan-white-front.jpg',
