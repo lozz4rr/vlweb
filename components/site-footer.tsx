@@ -162,7 +162,7 @@ export function SiteFooter() {
                     key={sizeTab}
                     src={
                       sizeTab === 'drop-002'
-                        ? '/images/size-guide-long-sleeve.png'
+                        ? '/images/size-guide-long-sleeve.jpg'
                         : '/images/size-guide-short-sleeve.png'
                     }
                     alt={
