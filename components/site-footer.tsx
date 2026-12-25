@@ -184,7 +184,7 @@ export function SiteFooter() {
                 <h3 className="mt-1 font-display text-2xl font-bold tracking-wide">SHIPPING</h3>
                 <div className="mt-6 space-y-4 font-mono text-sm">
                   <div className="border border-[#efe8da]/15 bg-[#252220] p-4">
-                    <p className="font-bold text-[#efe8da]">超商取貨（7-11 / 全家）</p>
+                    <p className="font-bold text-[#efe8da]">超商取貨（7-11）</p>
                     <p className="mt-1 text-base text-[#d4af37]">運費 NT$ 50</p>
                     <p className="mt-2 text-xs text-[#efe8da]/60">寄出後約 2–3 個工作天送達指定門市。</p>
                   </div>
