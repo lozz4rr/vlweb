@@ -22,7 +22,7 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
   const { addItem } = useCart()
   const [selectedColor, setSelectedColor] = useState<string>('')
   const [selectedSize, setSelectedSize] = useState<string>('M')
-  const [activeSide, setActiveSide] = useState<'front' | 'back'>('front')
+  const [activeSide, setActiveSide] = useState<'front' | 'back' | 'detail'>('front')
   const [added, setAdded] = useState(false)
   const [showSizeGuide, setShowSizeGuide] = useState(false)
 
@@ -66,8 +66,21 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
   if (!product) return null
 
   const activeColor = selectedColor || product.colors[0]?.name || 'Standard'
-  const currentImage =
-    activeSide === 'back' && product.images.back ? product.images.back : product.images.front
+  const colorImageSet = product.colorImages?.[activeColor]
+  const currentImage = colorImageSet
+    ? activeSide === 'detail' && colorImageSet.detail
+      ? colorImageSet.detail
+      : activeSide === 'back' && colorImageSet.back
+        ? colorImageSet.back
+        : colorImageSet.front
+    : activeSide === 'back' && product.images.back
+      ? product.images.back
+      : product.images.front
+  const hasDetail = Boolean(colorImageSet?.detail)
+  const hasBack = colorImageSet
+    ? Boolean(colorImageSet.back && colorImageSet.back !== colorImageSet.front)
+    : Boolean(product.images.front && product.images.back && product.images.back !== product.images.front)
+
   const isSoldOut = isProductSoldOut(product)
   const isComingSoon = Boolean(product.comingSoon)
   const selectedSizeStock = getVariantStock(product, activeColor, selectedSize)
@@ -77,6 +90,7 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
 
   const handleColorSelect = (colorName: string) => {
     setSelectedColor(colorName)
+    setActiveSide('front')
     if (getVariantStock(product, colorName, selectedSize) === 0) {
       const firstAvailable = product.sizes.find(
         (s) => getVariantStock(product, colorName, s) !== 0,
@@ -135,7 +149,7 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
             {currentImage ? (
               <Image
                 src={currentImage}
-                alt={product.name}
+                alt={`${product.name} - ${activeColor}`}
                 fill
                 sizes="(min-width: 768px) 50vw, 100vw"
                 className="object-cover transition-opacity duration-300"
@@ -175,20 +189,31 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
               </div>
             )}
 
-            {product.images.front &&
-              product.images.back &&
-              product.images.back !== product.images.front && (
-                <div className="absolute bottom-4 left-4 flex gap-2">
+            {(hasDetail || hasBack) && (
+              <div className="absolute bottom-4 left-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveSide('front')}
+                  className={cn(
+                    'px-3 py-1 text-[11px] font-medium tracking-widest transition-colors',
+                    activeSide === 'front' ? 'bg-ink text-cream' : 'bg-cream/80 text-ink hover:bg-cream',
+                  )}
+                >
+                  {hasDetail ? 'FULL' : 'FRONT'}
+                </button>
+                {hasDetail && (
                   <button
                     type="button"
-                    onClick={() => setActiveSide('front')}
+                    onClick={() => setActiveSide('detail')}
                     className={cn(
                       'px-3 py-1 text-[11px] font-medium tracking-widest transition-colors',
-                      activeSide === 'front' ? 'bg-ink text-cream' : 'bg-cream/80 text-ink hover:bg-cream',
+                      activeSide === 'detail' ? 'bg-ink text-cream' : 'bg-cream/80 text-ink hover:bg-cream',
                     )}
                   >
-                    FRONT
+                    DETAIL
                   </button>
+                )}
+                {hasBack && (
                   <button
                     type="button"
                     onClick={() => setActiveSide('back')}
@@ -199,8 +224,9 @@ export function ProductQuickView({ product, onClose }: ProductQuickViewProps) {
                   >
                     BACK
                   </button>
-                </div>
-              )}
+                )}
+              </div>
+            )}
           </div>
 
           {/* 內容設定區 */}
