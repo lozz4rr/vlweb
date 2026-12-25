@@ -40,6 +40,8 @@ export interface Product {
     front: string
     back?: string
   }
+  /** 多色商品：依顏色切換整件與近拍圖 */
+  colorImages?: Record<string, { front: string; detail?: string; back?: string }>
   graphics: GraphicTag[]
   sold: number
   releasedAt: string
@@ -100,14 +102,14 @@ export const products: Product[] = [
     price: 990,
     drop: '002',
     isNew: true,
-    comingSoon: true, // 開賣時改成 false
+    comingSoon: true, // 今晚 22:30 開賣時改成 false
     // launchLabel: '確定日期後可填寫，例如 12/27 開賣',
     fit: 'WASHED LONG SLEEVE',
     description:
       '取自排灣文化中的人形紋意象，承載人與文化之間的連結。\n透過一個個身影，留下屬於我們的文化印記。\n\nInspired by human figure motifs in Paiwan culture, reflecting our cultural connections. Each figure carries a mark of who we are.',
     colors: [
       { name: '水洗白', hex: '#efe8da' },
-      { name: '水洗灰', hex: '#7a7875' },
+      { name: '水洗灰', hex: '#3d3c3a' },
     ],
     sizes: ['S', 'M', 'L', 'XL', 'XXL'],
     // 之後想控管長袖庫存，打開下方註解並填入數字即可：
@@ -117,8 +119,19 @@ export const products: Product[] = [
     // },
     sizeGuide: '/images/size-guide-long-sleeve.png',
     images: {
-      // 有商品圖後再上傳到 public/images/ 並填上路徑，例如 '/images/pinuqulijuan-front.jpg'
-      front: '',
+      // 列表預設顯示水洗白，滑鼠移過去自動切換水洗灰
+      front: '/images/pinuqulijuan-white-front.jpg',
+      back: '/images/pinuqulijuan-grey-front.jpg',
+    },
+    colorImages: {
+      '水洗白': {
+        front: '/images/pinuqulijuan-white-front.jpg',
+        detail: '/images/pinuqulijuan-white-detail.png',
+      },
+      '水洗灰': {
+        front: '/images/pinuqulijuan-grey-front.jpg',
+        detail: '/images/pinuqulijuan-grey-detail.png',
+      },
     },
     graphics: ['pinuqulijuan'],
     sold: 0,
